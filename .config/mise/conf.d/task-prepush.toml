@@ -1,0 +1,6 @@
+[tasks."prepush"]
+description = "Runs all checks and tests required before pushing changes"
+depends = ["check", "test"]
+deny_all = true
+allow_read = [".", "{{ vars.sandbox_read_sh }}"]
+run = "echo 'Okay to push'"

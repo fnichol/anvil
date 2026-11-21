@@ -300,17 +300,18 @@ testDiscoverInstalledUbuntuAptUsesDpkgQuery() {
 
 testDiscoverInstalledAlpineMiseUsesMise() {
   # Stub out `mise`
-  cat <<-'EOF' >"$isolated_path/mise"
-	#!/bin/sh
-	echo '{
-	  "node":[{"version":"22.0.0","requested_version":"lts"}],
-	  "rust":[{"version":"1.80.0","requested_version":"stable"}]
-	}'
-	EOF
-  chmod +x "$isolated_path/mise"
-  PATH="$isolated_path:$PATH"
+  # A function, not a script: the code runs mise from `/`, where a new shell
+  # can't start cleanly in a read-restricted sandbox on macOS
+  # shellcheck disable=SC2329
+  mise() {
+    echo '{
+      "node":[{"version":"22.0.0","requested_version":"lts"}],
+      "rust":[{"version":"1.80.0","requested_version":"stable"}]
+    }'
+  }
 
   run discover_installed_packages "alpine" "mise"
+  unset -f mise
 
   assertTrue 'function failed' "$return_status"
   assertStdoutContains "node@lts"
@@ -319,14 +320,13 @@ testDiscoverInstalledAlpineMiseUsesMise() {
 }
 
 testDiscoverInstalledArchMiseUsesMise() {
-  cat <<-'EOF' >"$isolated_path/mise"
-	#!/bin/sh
-	echo '{"node":[{"version":"22.0.0","requested_version":"lts"}]}'
-	EOF
-  chmod +x "$isolated_path/mise"
-  PATH="$isolated_path:$PATH"
+  # shellcheck disable=SC2329
+  mise() {
+    echo '{"node":[{"version":"22.0.0","requested_version":"lts"}]}'
+  }
 
   run discover_installed_packages "arch" "mise"
+  unset -f mise
 
   assertTrue 'function failed' "$return_status"
   assertStdoutContains "node@lts"
@@ -334,14 +334,13 @@ testDiscoverInstalledArchMiseUsesMise() {
 }
 
 testDiscoverInstalledBazziteMiseUsesMise() {
-  cat <<-'EOF' >"$isolated_path/mise"
-	#!/bin/sh
-	echo '{"python":[{"version":"3.12.0","requested_version":"3.12"}]}'
-	EOF
-  chmod +x "$isolated_path/mise"
-  PATH="$isolated_path:$PATH"
+  # shellcheck disable=SC2329
+  mise() {
+    echo '{"python":[{"version":"3.12.0","requested_version":"3.12"}]}'
+  }
 
   run discover_installed_packages "bazzite" "mise"
+  unset -f mise
 
   assertTrue 'function failed' "$return_status"
   assertStdoutContains "python@3.12"
@@ -349,14 +348,13 @@ testDiscoverInstalledBazziteMiseUsesMise() {
 }
 
 testDiscoverInstalledCachyosMiseUsesMise() {
-  cat <<-'EOF' >"$isolated_path/mise"
-	#!/bin/sh
-	echo '{"deno":[{"version":"2.0.0","requested_version":"latest"}]}'
-	EOF
-  chmod +x "$isolated_path/mise"
-  PATH="$isolated_path:$PATH"
+  # shellcheck disable=SC2329
+  mise() {
+    echo '{"deno":[{"version":"2.0.0","requested_version":"latest"}]}'
+  }
 
   run discover_installed_packages "cachyos" "mise"
+  unset -f mise
 
   assertTrue 'function failed' "$return_status"
   assertStdoutContains "deno@latest"
@@ -364,14 +362,13 @@ testDiscoverInstalledCachyosMiseUsesMise() {
 }
 
 testDiscoverInstalledDebianMiseUsesMise() {
-  cat <<-'EOF' >"$isolated_path/mise"
-	#!/bin/sh
-	echo '{"node":[{"version":"22.0.0","requested_version":"lts"}]}'
-	EOF
-  chmod +x "$isolated_path/mise"
-  PATH="$isolated_path:$PATH"
+  # shellcheck disable=SC2329
+  mise() {
+    echo '{"node":[{"version":"22.0.0","requested_version":"lts"}]}'
+  }
 
   run discover_installed_packages "debian" "mise"
+  unset -f mise
 
   assertTrue 'function failed' "$return_status"
   assertStdoutContains "node@lts"
@@ -379,14 +376,13 @@ testDiscoverInstalledDebianMiseUsesMise() {
 }
 
 testDiscoverInstalledTruenasMiseUsesMise() {
-  cat <<-'EOF' >"$isolated_path/mise"
-	#!/bin/sh
-	echo '{"go":[{"version":"1.22.0","requested_version":"latest"}]}'
-	EOF
-  chmod +x "$isolated_path/mise"
-  PATH="$isolated_path:$PATH"
+  # shellcheck disable=SC2329
+  mise() {
+    echo '{"go":[{"version":"1.22.0","requested_version":"latest"}]}'
+  }
 
   run discover_installed_packages "truenas" "mise"
+  unset -f mise
 
   assertTrue 'function failed' "$return_status"
   assertStdoutContains "go@latest"
@@ -394,14 +390,13 @@ testDiscoverInstalledTruenasMiseUsesMise() {
 }
 
 testDiscoverInstalledUbuntuMiseUsesMise() {
-  cat <<-'EOF' >"$isolated_path/mise"
-	#!/bin/sh
-	echo '{"rust":[{"version":"1.80.0","requested_version":"stable"}]}'
-	EOF
-  chmod +x "$isolated_path/mise"
-  PATH="$isolated_path:$PATH"
+  # shellcheck disable=SC2329
+  mise() {
+    echo '{"rust":[{"version":"1.80.0","requested_version":"stable"}]}'
+  }
 
   run discover_installed_packages "ubuntu" "mise"
+  unset -f mise
 
   assertTrue 'function failed' "$return_status"
   assertStdoutContains "rust@stable"
@@ -409,17 +404,16 @@ testDiscoverInstalledUbuntuMiseUsesMise() {
 }
 
 testDiscoverInstalledMacosMiseUsesMise() {
-  cat <<-'EOF' >"$isolated_path/mise"
-	#!/bin/sh
-	echo '{
-	  "node":[{"version":"22.0.0","requested_version":"lts"}],
-	  "python":[{"version":"3.12.0","requested_version":"3.12"}]
-	}'
-	EOF
-  chmod +x "$isolated_path/mise"
-  PATH="$isolated_path:$PATH"
+  # shellcheck disable=SC2329
+  mise() {
+    echo '{
+      "node":[{"version":"22.0.0","requested_version":"lts"}],
+      "python":[{"version":"3.12.0","requested_version":"3.12"}]
+    }'
+  }
 
   run discover_installed_packages "macos" "mise"
+  unset -f mise
 
   assertTrue 'function failed' "$return_status"
   assertStdoutContains "node@lts"

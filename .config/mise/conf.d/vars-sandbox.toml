@@ -1,0 +1,4 @@
+[vars]
+# `/bin/sh` on macOS reads this directory when it starts, so every task that
+# denies reads adds this to `allow_read`. Elsewhere it renders as `.`.
+sandbox_read_sh = "{% if os() == 'macos' %}/private/var/select{% else %}.{% endif %}"

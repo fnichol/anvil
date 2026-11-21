@@ -1,0 +1,30 @@
+[task_templates."check:tool-versions"]
+description = "Checks that pinned tool versions are the latest available"
+allow_env = ["usage_*", "MISE_TASK_NAME", "TASK_MISE_BIN"]
+env = { TASK_MISE_BIN = "{{ mise_bin }}" }
+allow_read = [
+  ".",
+  "{{ mise_bin }}",
+  "{{ xdg_config_home }}/mise",
+  # Where Mise records which config files are trusted
+  "{{ xdg_state_home }}/mise",
+  "{{ vars.sandbox_read_sh }}",
+]
+# Everything is denied except network access, which the latest-version lookups
+# need (see the `test:shell:shunit2` template for why this is not `deny_all`).
+# Unix sockets are blocked by the script (see `mise_task.unix_prefix`), as
+# `deny_unix` fails the task on anything but Linux 7.1 or later
+deny_env = true
+deny_read = true
+deny_write = true
+usage = '''
+flag "-v --verbose" help="Increase verbosity (repeat for more)" count=#true
+'''
+run = '''#!/usr/bin/env sh
+{% set default_script = env.MISE_TASK_NAME | replace(from=":", to="-") %}
+{% set script = vars.script | default(value=default_script) %}
+exec python3 -B "{{ config_root }}/.config/mise/scripts/{{ script }}.py"
+'''
+
+[task_templates."check:tool-versions".tools]
+python = "{{ vars.tool_version_python }}"
