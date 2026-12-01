@@ -898,7 +898,8 @@ testHomebrewSkipsIfAlreadyInstalled() {
   local kernel="darwin"
   local arch="aarch64"
 
-  isolatedPathFor brew
+  # Link nothing: writing the fake through a link would overwrite a real brew
+  isolatedPathFor
   cat <<-'EOF' >"$isolated_path/brew"
 	#!/bin/sh
 	exit 0
@@ -996,7 +997,8 @@ testBootstrapStepHomebrewEarlyReturnIfBrewPresent() {
   local arch="x86_64"
 
   PATH="$isolated_path:$PATH"
-  isolatedPathFor brew
+  # Link nothing: writing the fake through a link would overwrite a real brew
+  isolatedPathFor
   cat <<-'EOF' >"$isolated_path/brew"
 	#!/bin/sh
 	exit 0
