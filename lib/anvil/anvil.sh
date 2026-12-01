@@ -169,7 +169,8 @@ extract_asset() {
   need_cmd tar
   need_cmd zcat
 
-  zcat "$asset" | indent tar xvf -
+  # macOS `zcat` appends `.Z` to a file argument, so read from stdin instead
+  zcat <"$asset" | indent tar xvf -
 }
 
 find_extracted_dir() {
@@ -195,6 +196,12 @@ install_release() {
   need_cmd chmod
   need_cmd ln
   need_cmd mkdir
+
+  # An empty source would be copied as `/.`, the whole filesystem
+  if [ ! -d "$src_path" ]; then
+    warn "No extracted release found to install"
+    return 1
+  fi
 
   info_start "Installing to '$dest_path'"
   mkdir -p "$dest_path"

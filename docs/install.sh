@@ -391,6 +391,12 @@ install_release() {
   need_cmd mkdir
   need_cmd rm
 
+  # An empty source would be copied as `/.`, the whole filesystem
+  if [ ! -d "$src_path" ]; then
+    warn "No extracted release found to install"
+    return 1
+  fi
+
   info_start "Installing to '$dest_path'"
   rm -rf "$dest_path"
   mkdir -p "$dest_path"

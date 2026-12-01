@@ -38,6 +38,33 @@ testInstallsPathRespectsXdgDataHome() {
   assertStderrNull
 }
 
+testExtractAssetUnpacksGzipTarball() {
+  mkdir -p "$tmpdir/src/anvil-1.0" "$tmpdir/work"
+  echo "payload" >"$tmpdir/src/anvil-1.0/file"
+  (cd "$tmpdir/src" && tar czf "$tmpdir/work/anvil-1.0.tar.gz" anvil-1.0)
+  cd "$tmpdir/work" || fail 'cannot enter work directory'
+
+  run extract_asset "anvil-1.0.tar.gz"
+
+  assertTrue 'function failed' "$return_status"
+  assertEquals 'payload' "$(cat "$tmpdir/work/anvil-1.0/file")"
+}
+
+testInstallReleaseRefusesMissingSource() {
+  # An empty source would otherwise be copied as `/.`, the whole filesystem.
+  # The stub keeps this test harmless if the guard is ever lost.
+  # shellcheck disable=SC2329
+  cp() { echo "$*" >>"$tmpdir/cp_calls"; }
+
+  run install_release "" "$tmpdir/installs" "1.0" "anvil"
+  unset -f cp
+
+  assertFalse 'should fail' "$return_status"
+  assertFalse 'should not copy' "[ -e '$tmpdir/cp_calls' ]"
+  assertFalse 'should not create the destination' "[ -e '$tmpdir/installs' ]"
+  assertStdoutContains 'No extracted release'
+}
+
 testVersionLtReturnsTrueWhenPatchOlder() {
   assertTrue '0.1.0 < 0.1.1' "anvil_version_lt 0.1.0 0.1.1"
 }
